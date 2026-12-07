@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nikolaus-Quiz – 10 knifflige Fragen</title>
+  <style>
+    :root {
+      --bg: #180c0d;
+      --card: #261214;
+      --card-2: #31171a;
+      --text: #fff7ed;
+      --muted: #e5c9b8;
+      --accent: #d93829;
+      --accent-hover: #b8291c;
+      --gold: #f0b429;
+      --green: #22c55e;
+      --red: #ef4444;
+      --border: rgba(240, 180, 41, 0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #381417 0%, var(--bg) 68%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: 0.2px; }
+    .brand span { color: var(--gold); }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #3d1d21; }
+    .btn-gold { background: var(--gold); color: #241206; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .hidden { display: none !important; }
+    h1 { margin: 0 0 10px; font-size: 1.75rem; }
+    p { color: var(--muted); line-height: 1.55; margin: 0 0 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 247, 237, 0.22);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--gold); border-color: transparent; }
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .question-text { font-size: 1.25rem; font-weight: 700; margin: 0 0 18px; line-height: 1.4; }
+    .options { display: grid; gap: 10px; }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255, 247, 237, 0.14);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--gold); background: #3d1d21; }
+    .option-btn.correct { background: rgba(34, 197, 94, 0.18); border-color: var(--green); color: #dcfce7; }
+    .option-btn.wrong { background: rgba(239, 68, 68, 0.18); border-color: var(--red); color: #fee2e2; }
+    .option-btn.dimmed { opacity: 0.6; }
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(240, 180, 41, 0.1);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .actions-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .score-box { font-size: 2rem; font-weight: 800; color: var(--gold); margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.92rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255, 247, 237, 0.12); }
+    th { color: var(--gold); font-weight: 700; }
+    .participant-row { cursor: pointer; }
+    .participant-row:hover { background: rgba(255, 247, 237, 0.05); }
+    .detail-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .detail-item { padding: 10px 0; border-bottom: 1px solid rgba(255, 247, 237, 0.08); font-size: 0.92rem; }
+    .detail-item:last-child { border-bottom: none; }
+    .badge-ok { color: #86efac; font-weight: 700; }
+    .badge-no { color: #fca5a5; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">🎅 Nikolaus-<span>Quiz</span></div>
+      <div>
+        <button id="toggleResultsBtn" class="btn-secondary" type="button">Ergebnisse ansehen</button>
+      </div>
+    </header>
+
+    <section id="startScreen" class="card">
+      <h1>Kniffliges Nikolaus-Quiz</h1>
+      <p>
+        10 anspruchsvolle, aber unterhaltsame Fragen rund um Bischof Nikolaus, alte Bräuche und kuriose Legenden.
+        Jede Frage kann nur <strong>einmal</strong> beantwortet werden – ein Zurückgehen oder Wiederholen ist nicht möglich.
+      </p>
+      <form id="startForm">
+        <label for="playerNameInput">Dein Name (Pflichtfeld)</label>
+        <input id="playerNameInput" type="text" placeholder="z. B. Lena M. oder Max07" maxlength="50" autocomplete="off" />
+        <div id="startError" class="error-msg hidden"></div>
+        <button id="startBtn" class="btn-primary" type="submit">Quiz starten</button>
+      </form>
+    </section>
+
+    <section id="quizScreen" class="card hidden">
+      <div class="meta-bar">
+        <span id="playerBadge">Spieler: –</span>
+        <span id="questionCounter">Frage 1 von 10</span>
+        <span id="scoreCounter">Punkte: 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+      <h2 id="questionTitle" class="question-text"></h2>
+      <div id="optionsContainer" class="options"></div>
+      <div id="feedbackBox" class="feedback hidden"></div>
+      <div class="actions-row">
+        <button id="nextBtn" class="btn-gold hidden" type="button">Nächste Frage</button>
+        <button id="finishBtn" class="btn-primary hidden" type="button">Auswertung anzeigen</button>
+      </div>
+    </section>
+
+    <section id="finishScreen" class="card hidden">
+      <h1>Geschafft!</h1>
+      <p id="finishSummaryText"></p>
+      <div id="finalScoreDisplay" class="score-box"></div>
+      <p>Dieser Durchlauf ist auf diesem Gerät abgeschlossen. Über <strong>„Ergebnisse ansehen“</strong> kannst du die lokale Übersicht öffnen.</p>
+    </section>
+
+    <section id="resultsScreen" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <h1 style="margin:0;">Teilnehmer-Übersicht</h1>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="exportCsvBtn" class="btn-secondary" type="button">CSV exportieren</button>
+          <button id="exportJsonBtn" class="btn-secondary" type="button">JSON exportieren</button>
+          <button id="backFromResultsBtn" class="btn-primary" type="button">Zurück</button>
+        </div>
+      </div>
+      <p style="margin-top:10px;">Hinweis: Ergebnisse werden im <code>localStorage</code> dieses Browsers gespeichert. Klicke auf eine Person für alle 10 Einzelantworten.</p>
+      <div id="resultsTableWrap"></div>
+      <div id="participantDetailBox" class="detail-box hidden"></div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        question: "In welcher antiken Stadt in der heutigen Türkei wirkte der historische Bischof Nikolaus im 4. Jahrhundert?",
+        options: ["Ephesos", "Myra", "Pergamon", "Halikarnassos"],
+        correctIndex: 1,
+        explanation: "Nikolaus war Bischof von Myra in Lykien (heute Demre in der Türkei)."
+      },
+      {
+        question: "Welche Gabe rettete laut der bekanntesten Legende drei verarmte Schwestern vor einem harten Schicksal?",
+        options: ["Drei Säcke mit Salz und Gewürzen", "Drei goldene Kugeln bzw. Goldbeutel", "Ein Fass voll Olivenöl", "Ein kaiserliches Schutzsiegel"],
+        correctIndex: 1,
+        explanation: "Der Überlieferung nach warf Nikolaus heimlich drei Goldbeutel ins Haus, woraus später die drei Goldkugeln als Symbol wurden."
+      },
+      {
+        question: "Von welchem Land aus reist „Sinterklaas“ in den Niederlanden traditionell per Dampfschiff an?",
+        options: ["Aus Schweden", "Aus Spanien", "Aus Griechenland", "Aus Island"],
+        correctIndex: 1,
+        explanation: "Der niederländische Sinterklaas kommt der Tradition nach jedes Jahr mit dem Dampfschiff aus Spanien."
+      },
+      {
+        question: "Was war im Mittelalter rund um den Nikolaustag das sogenannte „Kinderbischofsfest“?",
+        options: ["Ein Turnier, bei dem Kinder Holzschwerter tauschten", "Ein Brauch, bei dem ein Chorknabe für einen Tag Bischofsgewänder und -würde übernahm", "Eine Fastenpredigt für Lehrlinge", "Ein Markt ausschließlich für Spielzeug aus Ton"],
+        correctIndex: 1,
+        explanation: "Im Mittelalter durfte an Schulen und Klöstern zeitweise ein Schüler als ‚Kinderbischof‘ auftreten."
+      },
+      {
+        question: "Für welche Berufsgruppen gilt der heilige Nikolaus traditionell als besonders wichtiger Patron?",
+        options: ["Uhrmacher und Glasbläser", "Seefahrer und Kaufleute", "Alpinisten und Bergleute", "Architekten und Maurer"],
+        correctIndex: 1,
+        explanation: "Neben Kindern ist Nikolaus vor allem Schutzpatron der Seefahrer, Schiffer und Kaufleute."
+      },
+            {
+        question: "Welche drastische Legende rankt sich um Nikolaus auf dem Konzil von Nicäa (325 n. Chr.)?",
+        options: ["Er soll dort eine Rede in Versen gehalten haben", "Er soll dem Gelehrten Arius im Streit eine Ohrfeige gegeben haben", "Er soll den Kalender um drei Tage verkürzt haben", "Er soll den Bischofssitz per Los verweigert haben"],
+        correctIndex: 1,
+        explanation: "Eine späte Legende erzählt, dass der hitzige Nikolaus im theologischen Streit dem Presbyter Arius eine Ohrfeige versetzt haben soll."
+      },
+      {
+        question: "Woher stammt der Name des Gewürzgebäcks „Spekulatius“ wahrscheinlich?",
+        options: ["Vom lateinischen ‚speculum‘ (Spiegel) bzw. ‚speculator‘ (Beobachter/Bischof)", "Von einem französischen Bäcker namens Speculat", "Vom altdeutschen Wort für ‚starker Pfeffer‘", "Von der Stadt Speyer am Rhein"],
+        correctIndex: 0,
+        explanation: "Wahrscheinlich leitet sich der Name von lateinisch ‚speculator‘ (‚Aufseher‘/Bischof) oder ‚speculum‘ (Model/Spiegel) ab."
+      },
+      {
+        question: "In welcher Region ist der schaurig-maskierte „Krampus“ als Begleiter des Nikolaus besonders verbreitet?",
+        options: ["Im ostfriesischen Küstenland", "Im Alpenraum (z. B. Österreich und Südbayern)", "In Nordhessen und dem Sauerland", "An der Ostseeküste"],
+        correctIndex: 1,
+        explanation: "Der Krampus ist vor allem im Alpenraum, besonders in Österreich und Teilen Bayerns, fest verankert."
+      },
+      {
+        question: "In welche italienische Hafenstadt wurden die Gebeine des heiligen Nikolaus im Jahr 1087 überführt?",
+        options: ["Venedig", "Bari", "Neapel", "Genua"],
+        correctIndex: 1,
+        explanation: "Seefahrer brachten die Reliquien 1087 von Myra nach Bari, wo die Basilika San Nicola errichtet wurde."
+      },
+      {
+        question: "Was unterscheidet den historischen Nikolaus grundsätzlich vom modernen „Weihnachtsmann“ der Popkultur?",
+        options: ["Nikolaus trug nie einen Bart", "Der Nikolausfesttag ist der 6. Dezember, während der Weihnachtsmann mit dem 25. Dezember verknüpft ist", "Der Nikolaus brachte immer nur Kohle", "Der Weihnachtsmann geht ausschließlich zu Fuß"],
+        correctIndex: 1,
+        explanation: "Nikolaus wird am 6. Dezember gefeiert, während der moderne Weihnachtsmann im weihnachtlichen Kontext (24./25. Dezember) steht."
+      }
+    ];
+
+    const STORAGE_KEY_RESULTS = "nikolaus_quiz_results_v1";
+    const STORAGE_KEY_DEVICE_STATE = "nikolaus_quiz_device_state_v1";
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const finishScreen = document.getElementById("finishScreen");
+    const resultsScreen = document.getElementById("resultsScreen");
+
+    const startForm = document.getElementById("startForm");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const startError = document.getElementById("startError");
+
+    const playerBadge = document.getElementById("playerBadge");
+    const questionCounter = document.getElementById("questionCounter");
+    const scoreCounter = document.getElementById("scoreCounter");
+    const progressBar = document.getElementById("progressBar");
+    const questionTitle = document.getElementById("questionTitle");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const finishBtn = document.getElementById("finishBtn");
+
+    const finishSummaryText = document.getElementById("finishSummaryText");
+    const finalScoreDisplay = document.getElementById("finalScoreDisplay");
+
+    const toggleResultsBtn = document.getElementById("toggleResultsBtn");
+    const backFromResultsBtn = document.getElementById("backFromResultsBtn");
+    const resultsTableWrap = document.getElementById("resultsTableWrap");
+    const participantDetailBox = document.getElementById("participantDetailBox");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+
+    let currentPlayer = "";
+    let currentIndex = 0;
+    let score = 0;
+    let answeredCurrent = false;
+    let answersLog = [];
+    let previousScreen = "start";
+
+    function loadResults() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RESULTS);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+
+    function saveResults(list) {
+      try { localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(list)); } catch {}
+    }
+
+    function loadDeviceState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DEVICE_STATE);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function saveDeviceState(state) {
+      try { localStorage.setItem(STORAGE_KEY_DEVICE_STATE, JSON.stringify(state)); } catch {}
+    }
+
+    function showScreen(target) {
+      startScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      finishScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+
+      if (target === "start") startScreen.classList.remove("hidden");
+      if (target === "quiz") quizScreen.classList.remove("hidden");
+      if (target === "finish") finishScreen.classList.remove("hidden");
+      if (target === "results") resultsScreen.classList.remove("hidden");
+    }
+
+    function isNameTaken(name) {
+      const normalized = name.trim().toLowerCase();
+      return loadResults().some(entry => entry.name.trim().toLowerCase() === normalized);
+    }
+
+    function initFromStorage() {
+      const deviceState = loadDeviceState();
+      if (deviceState && deviceState.status === "completed") {
+        currentPlayer = deviceState.name;
+        score = deviceState.score;
+        finishSummaryText.textContent = `Teilnehmer: ${currentPlayer} – du hast das Quiz bereits beendet.`;
+        finalScoreDisplay.textContent = `${score} / ${QUESTIONS.length} Punkte`;
+        previousScreen = "finish";
+        showScreen("finish");
+        return;
+      }
+      if (deviceState && deviceState.status === "in_progress") {
+        currentPlayer = deviceState.name;
+        currentIndex = deviceState.currentIndex || 0;
+        score = deviceState.score || 0;
+        answersLog = deviceState.answersLog || [];
+        previousScreen = "quiz";
+        showScreen("quiz");
+        renderQuestion();
+        return;
+      }
+      previousScreen = "start";
+      showScreen("start");
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      answeredCurrent = false;
+
+      playerBadge.textContent = `Spieler: ${currentPlayer}`;
+      questionCounter.textContent = `Frage ${currentIndex + 1} von ${QUESTIONS.length}`;
+      scoreCounter.textContent = `Punkte: ${score}`;
+      progressBar.style.width = `${(currentIndex / QUESTIONS.length) * 100}%`;
+
+      questionTitle.textContent = q.question;
+      optionsContainer.innerHTML = "";
+      feedbackBox.classList.add("hidden");
+      feedbackBox.textContent = "";
+      nextBtn.classList.add("hidden");
+      finishBtn.classList.add("hidden");
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => handleSelectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = QUESTIONS[currentIndex];
+      const allOptionBtns = [...optionsContainer.querySelectorAll(".option-btn")];
+      const isCorrect = selectedIdx === q.correctIndex;
+
+      if (isCorrect) {
+        score += 1;
+        scoreCounter.textContent = `Punkte: ${score}`;
+      }
+
+      allOptionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      answersLog.push({
+        questionNumber: currentIndex + 1,
+        question: q.question,
+        selectedAnswer: q.options[selectedIdx],
+        correctAnswer: q.options[q.correctIndex],
+        isCorrect
+      });
+
+      saveDeviceState({
+        status: "in_progress",
+        name: currentPlayer,
+        currentIndex,
+        score,
+        answersLog
+      });
+
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.innerHTML = isCorrect
+        ? `<strong>Richtig!</strong> ${q.explanation}`
+        : `<strong>Leider daneben.</strong> ${q.explanation}`;
+
+      if (currentIndex < QUESTIONS.length - 1) {
+        nextBtn.classList.remove("hidden");
+      } else {
+        finishBtn.classList.remove("hidden");
+      }
+    }
+
+    startForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      startError.classList.add("hidden");
+
+      const rawName = playerNameInput.value.trim();
+      if (!rawName) {
+        startError.textContent = "Bitte gib zuerst deinen Namen ein.";
+        startError.classList.remove("hidden");
+        return;
+      }
+
+      if (isNameTaken(rawName)) {
+        startError.textContent = "Dieser Name wurde bereits verwendet. Bitte wähle einen anderen Namen.";
+        startError.classList.remove("hidden");
+        return;
+      }
+
+      currentPlayer = rawName;
+      currentIndex = 0;
+      score = 0;
+      answersLog = [];
+
+      saveDeviceState({
+        status: "in_progress",
+        name: currentPlayer,
+        currentIndex,
+        score,
+        answersLog
+      });
+
+      previousScreen = "quiz";
+      showScreen("quiz");
+      renderQuestion();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!answeredCurrent) return;
+      currentIndex += 1;
+      saveDeviceState({
+        status: "in_progress",
+        name: currentPlayer,
+        currentIndex,
+        score,
+        answersLog
+      });
+      renderQuestion();
+    });
+
+    finishBtn.addEventListener("click", () => {
+      if (!answeredCurrent) return;
+
+      const record = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: currentPlayer,
+        score,
+        total: QUESTIONS.length,
+        completedAt: new Date().toLocaleString("de-DE"),
+        answers: answersLog
+      };
+
+      const existing = loadResults();
+      existing.unshift(record);
+      saveResults(existing);
+
+      saveDeviceState({
+        status: "completed",
+        name: currentPlayer,
+        score
+      });
+
+      progressBar.style.width = "100%";
+      finishSummaryText.textContent = `Teilnehmer: ${currentPlayer} – deine Antworten wurden gespeichert.`;
+      finalScoreDisplay.textContent = `${score} / ${QUESTIONS.length} Punkte`;
+      previousScreen = "finish";
+      showScreen("finish");
+    });
+
+    function renderResultsTable() {
+      const results = loadResults();
+      participantDetailBox.classList.add("hidden");
+      participantDetailBox.innerHTML = "";
+
+      if (results.length === 0) {
+        resultsTableWrap.innerHTML = "<p>Noch keine abgeschlossenen Durchläufe auf diesem Gerät vorhanden.</p>";
+        return;
+      }
+
+      const sorted = [...results].sort((a, b) => b.score - a.score);
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Platz</th>
+              <th>Name</th>
+              <th>Punkte</th>
+              <th>Zeitpunkt</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sorted.forEach((entry, idx) => {
+        html += `
+          <tr class="participant-row" data-id="${entry.id}">
+            <td>#${idx + 1}</td>
+            <td><strong>${escapeHtml(entry.name)}</strong></td>
+            <td>${entry.score} / ${entry.total}</td>
+            <td>${escapeHtml(entry.completedAt)}</td>
+          </tr>
+        `;
+      });
+
+      html += "</tbody></table>";
+      resultsTableWrap.innerHTML = html;
+
+      resultsTableWrap.querySelectorAll(".participant-row").forEach(row => {
+        row.addEventListener("click", () => {
+          const entry = results.find(r => r.id === row.dataset.id);
+          if (entry) showParticipantDetail(entry);
+        });
+      });
+    }
+
+    function showParticipantDetail(entry) {
+      participantDetailBox.classList.remove("hidden");
+      let itemsHtml = `<h3>Antworten von ${escapeHtml(entry.name)} (${entry.score}/${entry.total})</h3>`;
+
+      entry.answers.forEach(item => {
+        itemsHtml += `
+          <div class="detail-item">
+            <div><strong>Frage ${item.questionNumber}:</strong> ${escapeHtml(item.question)}</div>
+            <div>Gewählt: ${escapeHtml(item.selectedAnswer)} –
+              <span class="${item.isCorrect ? "badge-ok" : "badge-no"}">${item.isCorrect ? "Richtig" : "Falsch"}</span>
+            </div>
+            ${!item.isCorrect ? `<div>Richtige Antwort: ${escapeHtml(item.correctAnswer)}</div>` : ""}
+          </div>
+        `;
+      });
+
+      participantDetailBox.innerHTML = itemsHtml;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    exportCsvBtn.addEventListener("click", () => {
+      const results = loadResults();
+      const rows = [["Name", "Punkte", "Gesamt", "Zeitpunkt"]];
+      results.forEach(r => rows.push([r.name, r.score, r.total, r.completedAt]));
+      const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+      triggerDownload("nikolaus-quiz-ergebnisse.csv", "\uFEFF" + csv, "text/csv;charset=utf-8;");
+    });
+
+    exportJsonBtn.addEventListener("click", () => {
+      const results = loadResults();
+      triggerDownload("nikolaus-quiz-ergebnisse.json", JSON.stringify(results, null, 2), "application/json");
+    });
+
+    toggleResultsBtn.addEventListener("click", () => {
+      if (!resultsScreen.classList.contains("hidden")) {
+        showScreen(previousScreen);
+      } else {
+        renderResultsTable();
+        showScreen("results");
+      }
+    });
+
+    backFromResultsBtn.addEventListener("click", () => {
+      showScreen(previousScreen);
+    });
+
+    initFromStorage();
+  </script>
+</body>
+</html>
